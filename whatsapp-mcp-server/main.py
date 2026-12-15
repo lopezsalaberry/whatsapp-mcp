@@ -253,21 +253,19 @@ def get_chat(chat_jid: str, include_last_message: bool = True) -> dict[str, Any]
         include_last_message: Whether to include the last message (default True)
 
     Returns:
-        Chat dictionary — same shape as list_chats, including last_read_time and unread.
+        Chat dictionary including last_read_time and unread, or an empty object if not found.
     """
-    chat = whatsapp_get_chat(chat_jid, include_last_message)
-    return chat
+    return whatsapp_get_chat(chat_jid, include_last_message) or {}
 
 
 @mcp.tool()
 def get_direct_chat_by_contact(sender_phone_number: str) -> dict[str, Any]:
-    """Get WhatsApp chat metadata by sender phone number.
+    """Get WhatsApp chat metadata by sender phone number, or an empty object if not found.
 
     Args:
         sender_phone_number: The phone number to search for
     """
-    chat = whatsapp_get_direct_chat_by_contact(sender_phone_number)
-    return chat
+    return whatsapp_get_direct_chat_by_contact(sender_phone_number) or {}
 
 
 @mcp.tool()
@@ -409,7 +407,7 @@ def mark_messages_read(
 def send_file(recipient: str, media_path: str, caption: str = "") -> dict[str, Any]:
     """Send a file (image, video, document) via WhatsApp, optionally with a caption.
 
-    media_path MUST already live on this Mac mini under the WhatsApp outbox/store
+    media_path MUST already live on the MCP server under the WhatsApp outbox/store
     (typically the absolute path returned by put_outbox). Do NOT pass paths from
     another machine or agent sandbox (/workspace/..., Downloads, etc.) — those
     are invisible here. Remote flow: put_outbox(content_base64|url) → send_file(path).
@@ -438,7 +436,7 @@ def send_file(recipient: str, media_path: str, caption: str = "") -> dict[str, A
 def send_audio_message(recipient: str, media_path: str) -> dict[str, Any]:
     """Send any audio file as a WhatsApp audio message to the specified recipient.
 
-    media_path MUST already live on this Mac mini under outbox/store (use put_outbox
+    media_path MUST already live on the MCP server under outbox/store (use put_outbox
     first if the file is on another machine). For group messages use the JID. If it
     errors due to ffmpeg not being installed, use send_file instead.
 

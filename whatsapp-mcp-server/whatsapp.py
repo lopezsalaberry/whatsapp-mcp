@@ -983,8 +983,7 @@ def get_chat(chat_jid: str, include_last_message: bool = True) -> dict[str, Any]
         return chat_to_dict(chat)
 
     except sqlite3.Error as e:
-        print(f"Database error: {e}")
-        return None
+        raise RuntimeError("Could not read chats from the local database") from e
     finally:
         if "conn" in locals():
             conn.close()
@@ -1031,8 +1030,7 @@ def get_direct_chat_by_contact(sender_phone_number: str) -> dict[str, Any] | Non
         return chat_to_dict(chat)
 
     except sqlite3.Error as e:
-        print(f"Database error: {e}")
-        return None
+        raise RuntimeError("Could not read chats from the local database") from e
     finally:
         if "conn" in locals():
             conn.close()
@@ -1269,7 +1267,8 @@ def download_media(message_id: str, chat_jid: str) -> str | None:
         url = f"{WHATSAPP_API_BASE_URL}/download"
         payload = {"message_id": message_id, "chat_jid": chat_jid}
 
-        response = requests.post(url, json=payload, headers=_bridge_headers())
+        # Match the bridge HTTP write timeout for both file downloads and voice notes.
+        response = requests.post(url, json=payload, headers=_bridge_headers(), timeout=60)
 
         if response.status_code == 200:
             result = response.json()
