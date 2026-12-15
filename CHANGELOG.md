@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0](https://github.com/lopezsalaberry/whatsapp-mcp/compare/v0.6.0...v0.7.0) (2026-12-15)
+
+
+### Features
+
+* **mcp:** restrict send_file/send_audio media paths to outbox/store roots; harden put_outbox storage ([18274ae](https://github.com/lopezsalaberry/whatsapp-mcp/commit/18274ae0287801034c78a8e17ba31ef63700d91d))
+
+
+### Bug Fixes
+
+* **mcp:** return reliable chat and media read results ([#1](https://github.com/lopezsalaberry/whatsapp-mcp/issues/1)) ([07e49cc](https://github.com/lopezsalaberry/whatsapp-mcp/commit/07e49ccfddb9177d2db05246e1e67e63cf3a8062))
+
+
+### Documentation
+
+* **deploy:** gotchas del pairing por código ([c8c0f8b](https://github.com/lopezsalaberry/whatsapp-mcp/commit/c8c0f8bd429c0f66e40a751ba0f4c2532fea1f9a))
+
 ## [0.6.0](https://github.com/verygoodplugins/whatsapp-mcp/compare/v0.5.1...v0.6.0) (2026-08-11)
 
 
