@@ -234,8 +234,7 @@ def validate_send_media_path(media_path: str, roots: tuple[str, ...] | list[str]
         if _path_has_prefix(resolved, root):
             return resolved, None
     return None, (
-        f"media_path {resolved!r} is outside the configured media roots "
-        f"({', '.join(roots)}). {MEDIA_PATH_HINT}"
+        f"media_path {resolved!r} is outside the configured media roots ({', '.join(roots)}). {MEDIA_PATH_HINT}"
     )
 
 
@@ -702,7 +701,7 @@ def build_server(settings: Settings | None = None) -> BaseServer:
             path, fd = _open_unique(settings.outbox, name)
             try:
                 size = _fetch_url_to(fd, url)
-            except (ValueError, OSError, requests.RequestException) as exc:
+            except (ValueError, OSError, requests.RequestException):
                 try:
                     os.unlink(path)
                 except OSError:
