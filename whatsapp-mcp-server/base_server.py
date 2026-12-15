@@ -80,7 +80,7 @@ OUTBOX_MAX_BYTES = 50 * 1024 * 1024
 BRIDGE_HEALTH_TIMEOUT_S = 5
 OUTBOX_FETCH_TIMEOUT_S = 30
 MEDIA_PATH_HINT = (
-    "media_path must be an absolute path under the WhatsApp outbox/store on this Mac mini "
+    "media_path must be an absolute path under the WhatsApp outbox/store on the MCP server "
     "(the path returned by put_outbox). Paths from another machine or sandbox "
     "(e.g. /workspace/..., ~/Downloads) are not visible here — call put_outbox with "
     "content_base64 or url first, then send_file/send_audio_message with the path it returns."
@@ -234,8 +234,7 @@ def validate_send_media_path(media_path: str, roots: tuple[str, ...] | list[str]
         if _path_has_prefix(resolved, root):
             return resolved, None
     return None, (
-        f"media_path {resolved!r} is outside the configured media roots "
-        f"({', '.join(roots)}). {MEDIA_PATH_HINT}"
+        f"media_path {resolved!r} is outside the configured media roots ({', '.join(roots)}). {MEDIA_PATH_HINT}"
     )
 
 
@@ -664,7 +663,7 @@ def build_server(settings: Settings | None = None) -> BaseServer:
         return transcriber.transcribe(message_id, chat_jid, language)
 
     def put_outbox(filename: str, content_base64: str = "", url: str = "") -> dict[str, Any]:
-        """REQUIRED first step when the file is not already on this Mac mini — text path.
+        """REQUIRED first step when the file is not already on the MCP server — text path.
 
         Prefer the binary HTTP upload when the client can POST a file (no LLM rewrite):
         ``POST /outbox`` multipart field ``file`` (optional ``filename``, ``sha256``) with the
@@ -702,7 +701,7 @@ def build_server(settings: Settings | None = None) -> BaseServer:
             path, fd = _open_unique(settings.outbox, name)
             try:
                 size = _fetch_url_to(fd, url)
-            except (ValueError, OSError, requests.RequestException) as exc:
+            except (ValueError, OSError, requests.RequestException):
                 try:
                     os.unlink(path)
                 except OSError:

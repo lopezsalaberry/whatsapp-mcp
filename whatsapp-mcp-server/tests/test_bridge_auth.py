@@ -92,14 +92,16 @@ def test_bridge_post_helpers_include_auth_headers(monkeypatch, tmp_path, func_na
     resolved_args = tuple(str(media_file) if arg == "FILE" else arg for arg in args)
     monkeypatch.setenv("WHATSAPP_BRIDGE_TOKEN", "env-token")
 
-    def fake_post(url, json, headers=None):
-        calls.append({"url": url, "json": json, "headers": headers})
+    def fake_post(url, json, headers=None, timeout=None):
+        calls.append({"url": url, "json": json, "headers": headers, "timeout": timeout})
         return DummyResponse()
 
     monkeypatch.setattr(whatsapp.requests, "post", fake_post)
 
     getattr(whatsapp, func_name)(*resolved_args)
 
+    if func_name == "download_media":
+        assert 0 < calls[0]["timeout"] <= 60
     assert calls[0]["url"].endswith(expected_suffix)
     assert calls[0]["headers"] == {"Authorization": "Bearer env-token"}
 

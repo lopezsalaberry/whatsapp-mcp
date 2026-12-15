@@ -11,6 +11,7 @@ import sqlite3
 
 import pytest
 
+import main
 import whatsapp
 
 CHATS = [
@@ -188,3 +189,15 @@ def test_unread_false_when_last_message_row_missing():
         last_read_time=None,
     )
     assert chat.unread is False
+
+
+def test_chat_tools_return_empty_object_for_no_match(read_state_db):
+    assert main.get_direct_chat_by_contact("absent") == {}
+    assert main.get_chat("absent@s.whatsapp.net") == {}
+    assert main.get_direct_chat_by_contact("unread")["unread"] is True
+
+
+def test_database_failure_is_not_an_empty_chat(monkeypatch, tmp_path):
+    monkeypatch.setattr(whatsapp, "MESSAGES_DB_PATH", str(tmp_path / "empty.db"))
+    with pytest.raises(RuntimeError, match="Could not read chats"):
+        main.get_direct_chat_by_contact("absent")

@@ -711,3 +711,14 @@ class TestAuth:
         assert client.get("/mcp").status_code == 200
         strict = TestClient(LocalBearerAuth(inner, token=None, allow_no_auth=False), base_url="http://localhost")
         assert strict.get("/mcp").status_code == 401
+
+
+def test_download_timeout_is_visible_for_media_and_voice_notes(server, monkeypatch):
+    def offline(*args, **kwargs):
+        raise requests.Timeout("bridge unavailable")
+
+    monkeypatch.setenv("WHATSAPP_BRIDGE_TOKEN", "test-token")
+    monkeypatch.setattr(whatsapp.requests, "post", offline)
+    assert main.download_media("voice", "chat")["success"] is False
+    transcribe = server.mcp._tool_manager.get_tool("transcribe_audio").fn
+    assert transcribe("voice", "chat")["status"] == "error"
