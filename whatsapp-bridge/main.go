@@ -3060,7 +3060,7 @@ func main() {
 				}
 				// Drain stale signals from a previous round.
 				for len(pairDone) > 0 {
-					<-pairDone
+					_ = <-pairDone
 				}
 				if connErr = client.Connect(); connErr != nil {
 					logger.Errorf("Failed to connect (round %d): %v", round, connErr)
